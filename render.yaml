@@ -1,0 +1,20 @@
+services:
+  - type: web
+    name: ioms-app
+    runtime: docker
+    plan: free
+    envVars:
+      - key: APP_NAME
+        value: "IOMS - Abyssinia ODC"
+      - key: APP_ENV
+        value: production
+      - key: APP_DEBUG
+        value: "false"
+      - key: DB_CONNECTION
+        value: mysql
+      - key: SESSION_DRIVER
+        value: database
+      - key: CACHE_STORE
+        value: database
+      - key: QUEUE_CONNECTION
+        value: database
