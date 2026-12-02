@@ -11,10 +11,15 @@ if [ -z "$APP_KEY" ]; then
     php artisan key:generate --force
 fi
 
-# Link public storage
-php artisan storage:link || true
+# Clear any stale cached config/routes before running migrations
+php artisan optimize:clear || true
 
-# Run MySQL migrations
+# Safely create public/storage symlink only if it does not already exist
+if [ ! -L public/storage ] && [ ! -e public/storage ]; then
+    php artisan storage:link
+fi
+
+# Run MySQL migrations safely (all migrations are idempotent)
 php artisan migrate --force
 
 # Seed initial demo data only if users table is empty (safe on restarts)
@@ -28,5 +33,5 @@ php artisan config:cache
 php artisan route:cache
 php artisan view:cache
 
-# Start web server on cloud-assigned PORT (defaults to 8080)
+# Start web server on Railway-provided PORT (defaults to 8080)
 exec php artisan serve --host=0.0.0.0 --port="${PORT:-8080}"
